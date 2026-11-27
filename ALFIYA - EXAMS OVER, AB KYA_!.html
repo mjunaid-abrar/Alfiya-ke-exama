@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>ALFIYA: EXAMS OVER, AB KYA?! — 5th Semester Freedom Edition</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Space Grotesk, Playfair Display, Great Vibes, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP 3.12.5 + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+            script: ['"Great Vibes"', 'cursive'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       01. GLOBAL DESIGN TOKENS & BASE MOBILE-FIRST RESETS
+       ========================================================================== */
+    :root {
+      --ch1-bg: #FFFDF7;
+      --ch1-grid: rgba(37, 99, 235, 0.08);
+      --ch1-margin: rgba(220, 38, 38, 0.22);
+      --ch1-ink: #111827;
+      --ch1-yellow: #FACC15;
+      --ch1-blue: #2563EB;
+      --ch1-red: #DC2626;
+
+      --ch2-bg: #1E1633;
+      --ch2-card: #FFFDF9;
+      --ch2-gold: #F59E0B;
+      --ch2-coral: #FB7185;
+      --ch2-teal: #2DD4BF;
+
+      --ch3-bg: #FAF6EE;
+      --ch3-bg-alt: #F3EBDD;
+      --ch3-gold: #C8A252;
+      --ch3-sage: #6E856F;
+      --ch3-ink: #2E2922;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--ch1-bg);
+      color: var(--ch1-ink);
+      transition: background-color 0.65s ease, color 0.55s ease;
+    }
+
+    /* Chapter-specific body surfaces */
+    body.theme-ch1 {
+      background-color: var(--ch1-bg);
+      color: var(--ch1-ink);
+      background-image:
+        linear-gradient(90deg, transparent 34px, var(--ch1-margin) 34px, var(--ch1-margin) 36px, transparent 36px),
+        linear-gradient(var(--ch1-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--ch1-grid) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+    }
+
+    body.theme-ch2 {
+      background-color: var(--ch2-bg);
+      color: #FFFDF9;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(245, 158, 11, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 82% 28%, rgba(251, 113, 133, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(45, 212, 191, 0.12) 0%, transparent 50%);
+    }
+
+    body.theme-ch3 {
+      background-color: var(--ch3-bg);
+      color: var(--ch3-ink);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(200, 162, 82, 0.15) 0%, transparent 55%),
+        linear-gradient(180deg, #FAF6EE 0%, #F3EBDD 55%, #EFE4CF 100%);
+    }
+
+    /* Fullscreen Background FX Canvas */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Confetti & Fireworks Burst Overlay Canvas */
+    #burst-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* ==========================================================================
+       02. FLOATING GLASSMORPHIC NAVIGATION BAR
+       ========================================================================== */
+    .nav-shell {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background-color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    body.theme-ch1 .nav-shell {
+      background: rgba(255, 253, 247, 0.88);
+      border-bottom: 1.5px solid rgba(17, 24, 39, 0.12);
+      box-shadow: 0 4px 20px rgba(17, 24, 39, 0.05);
+    }
+
+    body.theme-ch2 .nav-shell {
+      background: rgba(30, 22, 51, 0.85);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.28);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    body.theme-ch3 .nav-shell {
+      background: rgba(250, 246, 238, 0.88);
+      border-bottom: 1px solid rgba(200, 162, 82, 0.3);
+      box-shadow: 0 4px 20px rgba(110, 133, 111, 0.08);
+    }
+
+    .chapter-pill {
+      min-height: 44px;
+      touch-action: manipulation;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       03. CUSTOM TOUCH-FRIENDLY EXAM SLIDERS (CHAPTER 01)
+       ========================================================================== */
+    input[type="range"].exam-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 36px; /* Generous touch target height */
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    input[type="range"].exam-slider:focus {
+      outline: none;
+    }
+
+    input[type="range"].exam-slider::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      border: 2px solid #111827;
+    }
+
+    input[type="range"].exam-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 28px;
+      width: 28px;
+      border-radius: 50%;
+      background: #FACC15;
+      border: 3px solid #111827;
+      box-shadow: 2px 2px 0px #111827;
+      margin-top: -10px;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    input[type="range"].exam-slider:active::-webkit-slider-thumb {
+      transform: scale(1.16);
+      background: #2563EB;
+    }
+
+    input[type="range"].exam-slider::-moz-range-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      border: 2px solid #111827;
+    }
+
+    input[type="range"].exam-slider::-moz-range-thumb {
+      height: 28px;
+      width: 28px;
+      border-radius: 50%;
+      background: #FACC15;
+      border: 3px solid #111827;
+      box-shadow: 2px 2px 0px #111827;
+    }
+
+    /* Compact Audio Volume & Seek Sliders */
+    input[type="range"].audio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      height: 32px;
+    }
+    input[type="range"].audio-range::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.35);
+    }
+    input[type="range"].audio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: currentColor;
+      margin-top: -5px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+
+    /* ==========================================================================
+       04. CHAPTER 01: NOTEBOOK CARDS, STAMPS & CALENDAR FLIP
+       ========================================================================== */
+    .notebook-card {
+      background: #FFFFFF;
+      border: 2.5px solid #111827;
+      box-shadow: 5px 5px 0px #111827;
+      border-radius: 18px;
+    }
+
+    .highlighter-mark {
+      background: linear-gradient(104deg, rgba(250, 204, 21, 0) 0.9%, rgba(250, 204, 21, 0.95) 2.4%, rgba(250, 204, 21, 0.7) 5.8%, rgba(250, 204, 21, 0.85) 93%, rgba(250, 204, 21, 0.95) 98%, rgba(250, 204, 21, 0) 100%);
+      padding: 0.1em 0.35em;
+      border-radius: 6px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .ink-stamp {
+      border: 4px solid #DC2626;
+      color: #DC2626;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      box-shadow: inset 0 0 0 2px rgba(220, 38, 38, 0.25);
+      transform: rotate(-4deg);
+    }
+
+    /* ==========================================================================
+       05. CHAPTER 02: DISCO BALL, SPOTLIGHTS & 3D SURPRISE FLIP CARDS
+       ========================================================================== */
+    @keyframes discoSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes beamSweepLeft {
+      0%, 100% { transform: rotate(-18deg) scaleY(1); opacity: 0.26; }
+      50% { transform: rotate(14deg) scaleY(1.08); opacity: 0.42; }
+    }
+
+    @keyframes beamSweepRight {
+      0%, 100% { transform: rotate(18deg) scaleY(1); opacity: 0.24; }
+      50% { transform: rotate(-16deg) scaleY(1.08); opacity: 0.40; }
+    }
+
+    .disco-beam-left {
+      transform-origin: top center;
+      animation: beamSweepLeft 6s ease-in-out infinite;
+    }
+
+    .disco-beam-right {
+      transform-origin: top center;
+      animation: beamSweepRight 7s ease-in-out infinite;
+    }
+
+    .party-card {
+      background: #FFFDF9;
+      color: #1E1633;
+      border-radius: 22px;
+      border: 2px solid rgba(245, 158, 11, 0.45);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    /* 3D Flip Cards for Chapter 2 Surprises */
+    .flip-card {
+      perspective: 1000px;
+      min-height: 185px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 185px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.is-flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 20px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* ==========================================================================
+       06. CHAPTER 03: SERENE LANTERNS, GEOMETRIC MOTIFS & GOLDEN GLOW
+       ========================================================================== */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-3.5deg); }
+      50% { transform: rotate(3.5deg); }
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+
+    .lantern-sway {
+      transform-origin: top center;
+      animation: lanternSway 5.5s ease-in-out infinite;
+    }
+
+    .lantern-sway-delayed {
+      transform-origin: top center;
+      animation: lanternSway 6.5s ease-in-out 1.4s infinite;
+    }
+
+    .heart-pulse {
+      display: inline-block;
+      animation: gentlePulse 2.4s ease-in-out infinite;
+    }
+
+    .sanctuary-card {
+      background: rgba(255, 253, 248, 0.92);
+      border: 1.5px solid rgba(200, 162, 82, 0.42);
+      box-shadow: 0 12px 35px rgba(110, 133, 111, 0.09);
+      border-radius: 24px;
+    }
+
+    .signature-glow {
+      text-shadow: 0 2px 18px rgba(200, 162, 82, 0.55), 0 0 36px rgba(200, 162, 82, 0.25);
+    }
+
+    /* ==========================================================================
+       07. FULLSCREEN CHAPTER TRANSITION OVERLAY & REDUCED MOTION
+       ========================================================================== */
+    #chapter-transition-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="theme-ch1 antialiased selection:bg-amber-300 selection:text-slate-900">
+
+  <!-- Ambient Chapter-Aware Particle Canvas -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Foreground Confetti & Fireworks Burst Canvas -->
+  <canvas id="burst-canvas" aria-hidden="true"></canvas>
+
+  <!-- Full-Screen Custom Chapter Transition Overlay -->
+  <div id="chapter-transition-overlay" aria-hidden="true">
+    <div id="transition-inner" class="px-6 py-8 rounded-3xl text-center max-w-md mx-4">
+      <div id="transition-badge" class="inline-block px-4 py-1.5 rounded-full text-xs font-mono font-bold tracking-widest uppercase mb-3">
+        CHAPTER TRANSITION
+      </div>
+      <h2 id="transition-title" class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
+        LOADING...
+      </h2>
+      <p id="transition-sub" class="mt-2 text-sm sm:text-base font-medium opacity-90"></p>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       GLOBAL FLOATING NAVIGATION BAR
+       ========================================================================== -->
+  <header class="nav-shell">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <!-- Brand / Project Title & Progress -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span id="nav-dot" class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></span>
+            <span class="font-display font-extrabold text-xs sm:text-sm tracking-tight">
+              ALFIYA: EXAMS OVER, AB KYA?!
+            </span>
+          </div>
+          <span id="nav-progress-label" class="sm:hidden text-[11px] font-mono font-bold opacity-75">
+            1 / 3
+          </span>
+        </div>
+
+        <!-- 3 Interactive Chapter Pills -->
+        <nav aria-label="Chapter Navigation" class="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-2">
+          <button
+            type="button"
+            data-chapter-btn="1"
+            onclick="switchChapter(1)"
+            class="chapter-pill px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 border transition-all"
+          >
+            <span class="truncate">01 • Exam End</span>
+            <span id="check-ch1" class="hidden text-emerald-500 font-extrabold">✓</span>
+          </button>
+
+          <button
+            type="button"
+            data-chapter-btn="2"
+            onclick="switchChapter(2)"
+            class="chapter-pill px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 border transition-all"
+          >
+            <span class="truncate">02 • Party Shuru</span>
+            <span id="check-ch2" class="hidden text-emerald-400 font-extrabold">✓</span>
+          </button>
+
+          <button
+            type="button"
+            data-chapter-btn="3"
+            onclick="switchChapter(3)"
+            class="chapter-pill px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 border transition-all"
+          >
+            <span class="truncate">03 • Little Peace</span>
+            <span id="check-ch3" class="hidden text-amber-600 font-extrabold">✓</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Thin Chapter Progress Bar -->
+      <div class="w-full h-1 bg-black/10 rounded-full overflow-hidden mt-2">
+        <div id="global-progress-bar" class="h-full bg-blue-600 transition-all duration-500 rounded-full" style="width: 33.33%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hidden Native Audio Elements Mapped Strictly to Exact Paths -->
+  <audio id="audio-ch1" src="assets/audio/part1.mp3" preload="metadata"></audio>
+  <audio id="audio-ch2" src="assets/audio/part2.mp3" preload="metadata"></audio>
+  <audio id="audio-ch3" src="assets/audio/part3.mp3" preload="metadata"></audio>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 pt-28 sm:pt-24">
+
+    <!-- ========================================================================
+         CHAPTER 01 — EXAM KA THE END!
+         ======================================================================== -->
+    <section id="chapter-1" class="chapter-section max-w-4xl mx-auto px-4 sm:px-6 pb-16">
+
+      <!-- Chapter 01 Dedicated Music Player -->
+      <div class="notebook-card p-4 sm:p-5 mb-8 bg-white/95">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-yellow-300 border-2 border-slate-900 font-mono font-bold text-xs">
+              🎵 01
+            </span>
+            <div>
+              <p class="text-[11px] font-mono uppercase tracking-wider text-blue-700 font-bold">Chapter 01 Soundtrack</p>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Exam Freedom Anthem (part1.mp3)</h2>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="status-ch1" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-700">
+              assets/audio/part1.mp3
+            </span>
+            <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+              <span>Load MP3</span>
+              <input type="file" accept="audio/*" class="hidden" onchange="loadLocalAudioFile(1, event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="play-btn-1"
+            onclick="toggleTrack(1)"
+            aria-label="Play or Pause Chapter 1 Track"
+            class="w-12 h-12 shrink-0 rounded-2xl bg-yellow-300 hover:bg-yellow-400 active:scale-95 border-2 border-slate-900 shadow-[3px_3px_0px_#111827] flex items-center justify-center font-extrabold text-slate-900 text-lg transition"
+          >
+            ▶
+          </button>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between text-[11px] font-mono font-bold text-slate-600 mb-1">
+              <span id="cur-time-1">0:00</span>
+              <!-- Animated Equalizer Bars -->
+              <div id="eq-1" class="flex items-end gap-1 h-4" aria-hidden="true">
+                <span class="w-1 bg-blue-600 rounded-full h-1.5 transition-all duration-100"></span>
+                <span class="w-1 bg-red-600 rounded-full h-2.5 transition-all duration-100"></span>
+                <span class="w-1 bg-yellow-500 rounded-full h-2 transition-all duration-100"></span>
+                <span class="w-1 bg-blue-600 rounded-full h-3 transition-all duration-100"></span>
+                <span class="w-1 bg-red-600 rounded-full h-1.5 transition-all duration-100"></span>
+                <span class="w-1 bg-blue-600 rounded-full h-2.5 transition-all duration-100"></span>
+              </div>
+              <span id="dur-time-1">0:00</span>
+            </div>
+            <input
+              type="range"
+              id="seek-1"
+              min="0"
+              max="100"
+              value="0"
+              step="0.1"
+              oninput="seekTrack(1, this.value)"
+              aria-label="Seek Chapter 1 Audio"
+              class="audio-range w-full text-blue-600"
+            />
+          </div>
+
+          <!-- Volume Controls -->
+          <div class="hidden sm:flex items-center gap-1.5 w-28 text-slate-800">
+            <button type="button" onclick="toggleMute(1)" id="mute-btn-1" class="p-2 rounded-lg hover:bg-slate-100 text-sm font-bold" aria-label="Mute or Unmute">
+              🔊
+            </button>
+            <input
+              type="range"
+              id="vol-1"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.85"
+              oninput="setVolume(1, this.value)"
+              aria-label="Chapter 1 Volume"
+              class="audio-range w-full text-slate-900"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. DRAMATIC & HILARIOUS EXAM COUNTDOWN OPENING SCENE -->
+      <div class="notebook-card p-5 sm:p-8 mb-10 relative overflow-hidden">
+        <!-- Decorative Top Corner Notebook Holes -->
+        <div class="flex items-center justify-between mb-5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-mono font-bold">
+            CHAPTER 01 • HALL TICKET #ALFIYA-5TH
+          </span>
+          <button
+            type="button"
+            onclick="playChapter1Intro()"
+            class="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-yellow-200 border-2 border-slate-900 text-xs font-extrabold text-slate-900 transition active:scale-95"
+          >
+            Replay Intro ↻
+          </button>
+        </div>
+
+        <!-- Step 1: 12 NOVEMBER 2026 -->
+        <div id="ch1-intro-stage" class="text-center space-y-5">
+          <div id="intro-step-1" class="inline-block px-4 py-2 rounded-xl bg-slate-900 text-yellow-300 font-mono text-base sm:text-xl font-bold tracking-wider">
+            12 NOVEMBER 2026...
+          </div>
+
+          <!-- Step 2: Rapidly Flipping Animated Calendar -->
+          <div id="intro-step-2" class="flex flex-col items-center justify-center my-2">
+            <div id="calendar-widget" class="w-40 sm:w-44 rounded-2xl border-[3px] border-slate-900 bg-white shadow-[5px_5px_0px_#111827] overflow-hidden">
+              <div class="bg-red-600 text-white font-mono text-xs font-extrabold py-1.5 tracking-widest uppercase border-b-2 border-slate-900">
+                NOVEMBER 2026
+              </div>
+              <div class="py-3 px-2 bg-amber-50">
+                <div id="cal-day-num" class="font-display text-4xl sm:text-5xl font-extrabold text-slate-900 leading-none">
+                  27
+                </div>
+                <div id="cal-day-note" class="mt-1 text-[11px] font-mono font-bold text-blue-700">
+                  FINAL PAPER DAY!
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: 15 Days Kinetic Text -->
+          <h1 id="intro-step-3" class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight px-1">
+            "15 DAYS OF SYLLABUS, STRESS, REVISION AUR <span class="highlighter-mark">BHAGWAN BHAROSE</span> EXAMS!"
+          </h1>
+
+          <!-- Step 4: Suspense Pause -->
+          <p id="intro-step-4" class="font-mono text-sm sm:text-base font-bold text-blue-700 tracking-widest uppercase">
+            AND FINALLY...
+          </p>
+
+          <!-- Step 5: Huge Rotating Crimson Stamp -->
+          <div id="intro-step-5" class="py-2 flex justify-center">
+            <div class="ink-stamp inline-block px-5 sm:px-8 py-3 sm:py-4 rounded-2xl bg-red-50/90 font-display text-xl sm:text-3xl md:text-4xl font-black tracking-wide leading-snug">
+              27 NOVEMBER 2026 — EXAMS OVER!
+            </div>
+          </div>
+
+          <!-- Step 6: Punchline Banner -->
+          <div id="intro-step-6" class="pt-2">
+            <div class="inline-block bg-yellow-300 border-2 border-slate-900 rounded-2xl px-5 py-3.5 shadow-[4px_4px_0px_#111827]">
+              <p class="font-display text-lg sm:text-2xl font-extrabold text-slate-900">
+                "AB KYA MADAM? BOOKS KU CHHUTTI DEDEIN? 😂"
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. HYDERABADI EXAM MEME & DIALOGUE WALL -->
+      <div class="mb-12">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="px-3.5 py-1.5 rounded-xl bg-yellow-300 border-2 border-slate-900 font-display font-extrabold text-sm sm:text-base shadow-[3px_3px_0px_#111827]">
+            📝 EXAM HALL DIARIES (HYDERABADI EDITION)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+          <!-- Meme Card 1 -->
+          <article class="ch1-reveal notebook-card p-5 bg-amber-50/90 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 border border-blue-300">
+                09:55 AM • BELL SE PEHLE
+              </span>
+              <!-- Custom Inline SVG Prayer/Book Doodle -->
+              <svg class="w-8 h-8 text-blue-600" viewBox="0 0 36 36" fill="none">
+                <rect x="6" y="5" width="24" height="26" rx="4" fill="#DBEAFE" stroke="#111827" stroke-width="2"/>
+                <path d="M12 13H24M12 18H21M12 23H18" stroke="#111827" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+              "Paper ke pehle: Ya Allah bas pass karwa de."
+            </p>
+          </article>
+
+          <!-- Meme Card 2 -->
+          <article class="ch1-reveal notebook-card p-5 bg-rose-50/90 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-red-100 text-red-800 border border-red-300">
+                01:02 PM • EXAM HALL KE BAHAR
+              </span>
+              <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
+                <circle cx="18" cy="18" r="13" fill="#FEE2E2" stroke="#111827" stroke-width="2"/>
+                <text x="18" y="24" text-anchor="middle" font-size="16" font-weight="bold" fill="#DC2626">?!</text>
+              </svg>
+            </div>
+            <p class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+              "Paper ke baad: Ye question syllabus mein tha bhi kya?!"
+            </p>
+          </article>
+
+          <!-- Meme Card 3 -->
+          <article class="ch1-reveal notebook-card p-5 bg-blue-50/90 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-yellow-200 text-slate-900 border border-slate-900">
+                404 BRAIN NOT FOUND
+              </span>
+              <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
+                <path d="M6 24H10V28H6V24ZM13 19H17V28H13V19ZM20 14H24V28H20V14Z" fill="#2563EB" stroke="#111827" stroke-width="1.8"/>
+                <path d="M26 10L31 15M31 10L26 15" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+              "Exam hall mein confidence alag level ka tha... answer likhne ke waqt network error aagaya! 🤣"
+            </p>
+          </article>
+
+          <!-- Meme Card 4 -->
+          <article class="ch1-reveal notebook-card p-5 bg-emerald-50/90 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300">
+                MIDNIGHT REVISION SCAM
+              </span>
+              <span class="text-xl">⏰</span>
+            </div>
+            <p class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+              "Raat ke 2 baje: 'Bas ye last unit dekh leti hoon, baaki subah revise karungi' — aur subah seedha alarm bajta! 😭"
+            </p>
+          </article>
+
+          <!-- Meme Card 5 -->
+          <article class="ch1-reveal notebook-card p-5 bg-purple-50/90 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-purple-100 text-purple-900 border border-purple-300">
+                EXTRA SHEET SYNDROME
+              </span>
+              <span class="text-xl">📄</span>
+            </div>
+            <p class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+              "Extra sheet maangne waalon ko dekh ke lagta tha ye log alag planet ka paper likh rahe hain! 😂"
+            </p>
+          </article>
+
+          <!-- Meme Card 6 -->
+          <article class="ch1-reveal notebook-card p-5 bg-orange-50/90 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-orange-100 text-orange-900 border border-orange-300">
+                INVIGILATOR RADAR
+              </span>
+              <span class="text-xl">👀</span>
+            </div>
+            <p class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+              "Invigilator jab desk ke paas aake khada hota hai toh apna naam likhna bhi bhool jaate! 🤣"
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <!-- 3. CENTRAL INTERACTIVE FEATURE — EXAM SATISFACTION METER -->
+      <div id="satisfaction-meter-section" class="notebook-card p-5 sm:p-8 bg-white mb-10">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b-2 border-dashed border-slate-300 pb-5 mb-6">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-lg bg-red-600 text-white font-mono text-xs font-bold uppercase tracking-wider mb-2">
+              LIVE INTERACTIVE REPORT CARD
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+              EXAM SATISFACTION METER 📊
+            </h2>
+            <p class="text-sm text-slate-600 font-medium mt-1">
+              Har subject ka slider move karke batao paper kaisa gaya, madam!
+            </p>
+          </div>
+
+          <!-- Quick Demo / Reset Buttons -->
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onclick="setPresetScores([72, 68, 75, 64, 66, 70])"
+              class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-900 text-xs font-bold text-slate-900 transition"
+            >
+              Reset Default
+            </button>
+            <button
+              type="button"
+              onclick="setPresetScores([50, 50, 50, 50, 50, 50])"
+              class="min-h-[40px] px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border-2 border-slate-900 text-xs font-bold text-slate-900 transition"
+            >
+              Test 50% Border
+            </button>
+          </div>
+        </div>
+
+        <!-- 6 Independent Subject Sliders Grid -->
+        <div id="subjects-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-8">
+          <!-- Populated dynamically via JS so all 6 subjects stay 100% reactive -->
+        </div>
+
+        <!-- LIVE DYNAMIC RESULT SYSTEM -->
+        <div id="result-box" class="rounded-2xl border-[3px] border-slate-900 p-5 sm:p-7 text-center transition-colors duration-300 bg-amber-50 shadow-[6px_6px_0px_#111827]">
+          <div class="flex flex-wrap items-center justify-center gap-3 mb-4">
+            <span class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white font-mono text-xs sm:text-sm font-bold">
+              OVERALL AVERAGE: <span id="overall-avg-display" class="text-yellow-300 text-base sm:text-lg">69.2%</span>
+            </span>
+            <button
+              type="button"
+              onclick="triggerResultCelebration(true)"
+              class="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-display text-xs sm:text-sm font-extrabold border-2 border-slate-900 shadow-[3px_3px_0px_#111827] transition"
+            >
+              Recalculate / Celebrate Result 🎯
+            </button>
+          </div>
+
+          <!-- Dynamic Result Headline & Message -->
+          <div id="result-content" class="space-y-3 py-2">
+            <!-- Dynamically updated by updateExamMeter() -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter 01 Footer Navigation CTA -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+        <p class="text-xs sm:text-sm font-mono font-bold text-slate-600 text-center sm:text-left">
+          Chapter 01 Complete • Books packed & locked! 🔒
+        </p>
+        <button
+          type="button"
+          onclick="switchChapter(2)"
+          class="w-full sm:w-auto min-h-[52px] px-7 py-3.5 rounded-2xl bg-yellow-300 hover:bg-yellow-400 active:scale-95 text-slate-900 font-display font-extrabold text-base sm:text-lg border-[2.5px] border-slate-900 shadow-[5px_5px_0px_#111827] transition flex items-center justify-center gap-2"
+        >
+          <span>Ab Party Shuru Karein? Chapter 02</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================================================
+         CHAPTER 02 — EXAMS OVER, PARTY SHURU!
+         ======================================================================== -->
+    <section id="chapter-2" class="chapter-section hidden max-w-4xl mx-auto px-4 sm:px-6 pb-16">
+
+      <!-- Disco Ball & Sweeping Warm Spotlights Header -->
+      <div class="relative flex flex-col items-center justify-center pt-1 pb-6 overflow-hidden rounded-3xl mb-6">
+        <!-- Sweeping Light Cones -->
+        <div class="disco-beam-left absolute top-6 left-1/2 -ml-32 w-64 h-64 bg-gradient-to-b from-amber-300/35 via-rose-400/10 to-transparent pointer-events-none" style="clip-path: polygon(50% 0%, 0% 100%, 100% 100%);"></div>
+        <div class="disco-beam-right absolute top-6 left-1/2 -ml-32 w-64 h-64 bg-gradient-to-b from-teal-300/30 via-amber-300/10 to-transparent pointer-events-none" style="clip-path: polygon(50% 0%, 0% 100%, 100% 100%);"></div>
+
+        <!-- Hanging String + Faceted SVG Disco Ball -->
+        <div class="w-0.5 h-6 bg-amber-300/70"></div>
+        <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full shadow-[0_0_35px_rgba(245,158,11,0.55)] overflow-hidden border-2 border-amber-200/80">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <defs>
+              <radialGradient id="discoGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FFFBEB"/>
+                <stop offset="45%" stop-color="#F59E0B"/>
+                <stop offset="85%" stop-color="#BE185D"/>
+                <stop offset="100%" stop-color="#1E1633"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="49" fill="url(#discoGrad)"/>
+            <!-- Disco Tile Grid -->
+            <g stroke="#FFFDF9" stroke-opacity="0.45" stroke-width="1">
+              <ellipse cx="50" cy="50" rx="48" ry="12" fill="none"/>
+              <ellipse cx="50" cy="50" rx="48" ry="26" fill="none"/>
+              <ellipse cx="50" cy="50" rx="48" ry="39" fill="none"/>
+              <ellipse cx="50" cy="50" rx="14" ry="48" fill="none"/>
+              <ellipse cx="50" cy="50" rx="30" ry="48" fill="none"/>
+              <ellipse cx="50" cy="50" rx="42" ry="48" fill="none"/>
+            </g>
+            <!-- Sparkle Glints -->
+            <circle cx="34" cy="30" r="3.5" fill="#FFFFFF" opacity="0.9"/>
+            <circle cx="62" cy="44" r="2.5" fill="#FDE68A" opacity="0.85"/>
+            <circle cx="44" cy="66" r="3" fill="#FFFFFF" opacity="0.8"/>
+          </svg>
+        </div>
+        <span class="mt-2 px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-mono text-[11px] font-bold tracking-widest uppercase">
+          CHAPTER 02 • FREEDOM CELEBRATION MODE
+        </span>
+      </div>
+
+      <!-- Chapter 02 Dedicated Music Player -->
+      <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-amber-300/35 p-4 sm:p-5 mb-8 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 text-slate-950 font-mono font-bold text-xs shadow">
+              🎶 02
+            </span>
+            <div>
+              <p class="text-[11px] font-mono uppercase tracking-wider text-amber-300 font-bold">Chapter 02 Party Track</p>
+              <h2 class="text-sm sm:text-base font-extrabold text-white">Party Shuru Beat (part2.mp3)</h2>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="status-ch2" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-black/30 border border-amber-300/30 text-amber-200">
+              assets/audio/part2.mp3
+            </span>
+            <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm transition">
+              <span>Load MP3</span>
+              <input type="file" accept="audio/*" class="hidden" onchange="loadLocalAudioFile(2, event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="play-btn-2"
+            onclick="toggleTrack(2)"
+            aria-label="Play or Pause Chapter 2 Track"
+            class="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 hover:brightness-110 active:scale-95 text-slate-950 shadow-lg flex items-center justify-center font-extrabold text-lg transition"
+          >
+            ▶
+          </button>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between text-[11px] font-mono font-bold text-amber-200/90 mb-1">
+              <span id="cur-time-2">0:00</span>
+              <div id="eq-2" class="flex items-end gap-1 h-4" aria-hidden="true">
+                <span class="w-1 bg-amber-400 rounded-full h-2 transition-all duration-100"></span>
+                <span class="w-1 bg-rose-400 rounded-full h-3.5 transition-all duration-100"></span>
+                <span class="w-1 bg-teal-300 rounded-full h-2.5 transition-all duration-100"></span>
+                <span class="w-1 bg-amber-300 rounded-full h-4 transition-all duration-100"></span>
+                <span class="w-1 bg-rose-400 rounded-full h-2 transition-all duration-100"></span>
+                <span class="w-1 bg-teal-300 rounded-full h-3 transition-all duration-100"></span>
+              </div>
+              <span id="dur-time-2">0:00</span>
+            </div>
+            <input
+              type="range"
+              id="seek-2"
+              min="0"
+              max="100"
+              value="0"
+              step="0.1"
+              oninput="seekTrack(2, this.value)"
+              aria-label="Seek Chapter 2 Audio"
+              class="audio-range w-full text-amber-400"
+            />
+          </div>
+
+          <div class="hidden sm:flex items-center gap-1.5 w-28 text-amber-200">
+            <button type="button" onclick="toggleMute(2)" id="mute-btn-2" class="p-2 rounded-lg hover:bg-white/10 text-sm font-bold" aria-label="Mute or Unmute">
+              🔊
+            </button>
+            <input
+              type="range"
+              id="vol-2"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.85"
+              oninput="setVolume(2, this.value)"
+              aria-label="Chapter 2 Volume"
+              class="audio-range w-full text-amber-400"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. HIGH-ENERGY OPENING SEQUENCE & VIP PARTY INVITATION PASS -->
+      <div class="party-card p-6 sm:p-8 mb-8 text-center relative overflow-hidden">
+        <div class="space-y-3 mb-6">
+          <span class="ch2-reveal inline-block px-4 py-1 rounded-full bg-rose-500 text-white font-display font-extrabold text-sm sm:text-base tracking-wider shadow">
+            EK MINUTE!!!
+          </span>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4 pt-1">
+            <div class="ch2-reveal px-4 py-2 rounded-2xl bg-amber-100 border-2 border-amber-400 text-slate-900 font-display font-extrabold text-sm sm:text-base">
+              ALFIYA KE EXAMS BHI KHATAM... <span class="block sm:inline text-xs font-mono text-amber-800">(27 Nov 2026)</span>
+            </div>
+            <div class="ch2-reveal px-4 py-2 rounded-2xl bg-teal-100 border-2 border-teal-400 text-slate-900 font-display font-extrabold text-sm sm:text-base">
+              MERE BHI KHATAM... <span class="block sm:inline text-xs font-mono text-teal-800">(25 Nov 2026)</span>
+            </div>
+          </div>
+
+          <h1 class="ch2-reveal font-display text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight pt-2">
+            "TOH AB ITNA SERIOUS KYU BAITHNA HAI BHAI?! <span class="text-rose-600">PARTY SHURU KARO!!! 🤣</span>"
+          </h1>
+        </div>
+
+        <!-- VIP Party Invitation Pass -->
+        <div class="max-w-lg mx-auto rounded-2xl border-2 border-dashed border-amber-500 bg-gradient-to-br from-amber-50 via-white to-rose-50 p-5 shadow-inner relative">
+          <div class="flex items-center justify-between text-[11px] font-mono font-bold text-amber-800 mb-2">
+            <span>ADMIT ONE • VIP GUEST</span>
+            <span>NO SYLLABUS ALLOWED</span>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900">
+            🎟️ OFFICIAL POST-EXAM FREEDOM PASS — ALFIYA
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+            Valid for unlimited relaxation, zero exam stress & mandatory celebration!
+          </p>
+
+          <button
+            type="button"
+            id="vip-accept-btn"
+            onclick="acceptPartyInvite()"
+            class="min-h-[48px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 hover:brightness-105 active:scale-95 text-white font-display font-extrabold text-sm sm:text-base shadow-md transition"
+          >
+            ACCEPT PARTY INVITE 🎟️
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. INTERACTIVE PARTY CONTROL DECK -->
+      <div class="rounded-3xl bg-gradient-to-br from-amber-400/20 via-rose-500/20 to-teal-400/20 border-2 border-amber-300/40 p-6 sm:p-7 mb-10 text-center relative overflow-hidden">
+        <!-- Animated Side Party Poppers -->
+        <div class="flex items-center justify-between max-w-md mx-auto mb-3">
+          <span id="popper-left" class="text-3xl sm:text-4xl inline-block transition-transform duration-300">🎉</span>
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-amber-300 font-bold">Interactive Celebration Deck</span>
+            <p id="party-milestone" class="text-sm sm:text-base font-extrabold text-teal-300 mt-0.5">
+              Status: Ready to Celebrate ✨
+            </p>
+          </div>
+          <span id="popper-right" class="text-3xl sm:text-4xl inline-block -scale-x-100 transition-transform duration-300">🎉</span>
+        </div>
+
+        <button
+          type="button"
+          onclick="triggerPartyBlast()"
+          class="w-full sm:w-auto min-h-[56px] px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 hover:brightness-105 active:scale-95 text-slate-950 font-display font-black text-lg sm:text-xl shadow-[0_10px_28px_rgba(245,158,11,0.45)] transition"
+        >
+          PARTY BLAST KARO! 🎉
+        </button>
+
+        <div class="mt-3 flex items-center justify-center gap-3">
+          <span class="px-3.5 py-1 rounded-full bg-black/35 border border-amber-300/35 font-mono text-xs sm:text-sm font-bold text-amber-200">
+            Celebration Level: <span id="party-counter" class="text-white">0</span> Clicks
+          </span>
+        </div>
+
+        <!-- Floating Bubble Stage -->
+        <div id="floating-bubbles-zone" class="mt-3 min-h-[36px] flex flex-wrap items-center justify-center gap-2"></div>
+      </div>
+
+      <!-- 3. FUNNY 6-SCENE ANIMATED COMEDY SEQUENCE -->
+      <div class="space-y-5 mb-10">
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-amber-300 text-center mb-4">
+          🎬 POST-EXAM COMEDY BLOCKBUSTER (6 SCENES)
+        </h2>
+
+        <!-- Scene 1 — Exam Tension -->
+        <article class="ch2-reveal party-card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4">
+          <div class="w-24 h-24 shrink-0 rounded-2xl bg-amber-100 border-2 border-amber-400 flex items-center justify-center p-2">
+            <!-- Custom SVG: Towering Book Stack Under Pressure -->
+            <svg viewBox="0 0 80 80" class="w-full h-full">
+              <rect x="14" y="56" width="52" height="10" rx="3" fill="#FB7185" stroke="#1E1633" stroke-width="2"/>
+              <rect x="18" y="45" width="44" height="10" rx="3" fill="#F59E0B" stroke="#1E1633" stroke-width="2"/>
+              <rect x="12" y="34" width="56" height="10" rx="3" fill="#2DD4BF" stroke="#1E1633" stroke-width="2"/>
+              <rect x="20" y="23" width="40" height="10" rx="3" fill="#A78BFA" stroke="#1E1633" stroke-width="2"/>
+              <text x="40" y="17" text-anchor="middle" font-size="11" font-weight="bold" fill="#DC2626">SYLLABUS 1000kg</text>
+            </svg>
+          </div>
+          <div class="text-center sm:text-left">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-rose-600">Scene 01 • Exam Tension</span>
+            <p class="text-base sm:text-lg font-extrabold text-slate-900 mt-1 leading-snug">
+              "Exam ke pehle dono ka haal aisa tha jaise duniya ka saara syllabus humare hi kandhe pe hai!"
+            </p>
+          </div>
+        </article>
+
+        <!-- Scene 2 — GE Preparation (Constitution Book) -->
+        <article class="ch2-reveal party-card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 border-amber-500 bg-gradient-to-r from-amber-50 to-white">
+          <div class="w-24 h-24 shrink-0 rounded-2xl bg-indigo-950 border-2 border-amber-400 flex items-center justify-center p-2 shadow-inner">
+            <!-- Custom SVG: Glowing Constitution of India Book + Glasses -->
+            <svg viewBox="0 0 80 80" class="w-full h-full">
+              <rect x="16" y="12" width="48" height="56" rx="6" fill="#F59E0B" stroke="#FFFBEB" stroke-width="2"/>
+              <rect x="21" y="12" width="5" height="56" fill="#B45309"/>
+              <text x="43" y="33" text-anchor="middle" font-size="7" font-weight="bold" fill="#1E1633">CONSTITUTION</text>
+              <text x="43" y="42" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#1E1633">OF INDIA</text>
+              <circle cx="36" cy="54" r="5" fill="#FFF" stroke="#1E1633" stroke-width="1.8"/>
+              <circle cx="50" cy="54" r="5" fill="#FFF" stroke="#1E1633" stroke-width="1.8"/>
+              <line x1="41" y1="54" x2="45" y2="54" stroke="#1E1633" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <div class="text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+              <span class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-700">Scene 02 • GE Preparation</span>
+              <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-mono text-[10px] font-bold">Article 14 • 19 • 21</span>
+            </div>
+            <p class="text-base sm:text-lg font-extrabold text-slate-900 mt-1 leading-snug">
+              "GE ka exam prepare hote hote madam ne aadha Constitution ich padh liya! 🤣"
+            </p>
+          </div>
+        </article>
+
+        <!-- Scene 3 — Post-Exam Freedom -->
+        <article class="ch2-reveal party-card p-5 sm:p-6">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-teal-700">Scene 03 • Post-Exam Freedom</span>
+          <p class="text-base sm:text-lg font-extrabold text-slate-900 mt-1 leading-snug">
+            "Ab na timetable ki tension, na revision ka pressure, na raat bhar jagne ka drama!"
+          </p>
+          <p class="text-base sm:text-lg font-extrabold text-rose-600 mt-2 leading-snug">
+            "Bas ab neend poori karo aur duniya ko batao ki hum azaad hogaye! 😂"
+          </p>
+        </article>
+
+        <!-- Scene 4 — Celebration Philosophy (Spotlight Quote Card) -->
+        <article class="ch2-reveal rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-amber-100 via-amber-50 to-yellow-100 text-slate-900 border-[3px] border-amber-400 shadow-[0_14px_36px_rgba(245,158,11,0.3)] relative">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-mono text-xs font-extrabold uppercase">
+              ✨ Golden Philosophy
+            </span>
+            <span class="text-2xl">💛</span>
+          </div>
+          <blockquote class="font-serif italic text-lg sm:text-2xl font-bold text-slate-900 leading-relaxed">
+            "Mere papa bolte hain, har cheez celebrate karna chahiye. Agar celebrate hi nahi karenge toh agli baar kuch karne ka dil bhi nahi karega."
+          </blockquote>
+        </article>
+
+        <!-- Scene 5 — Semester Countdown -->
+        <article class="ch2-reveal party-card p-5 sm:p-6">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-purple-700">Scene 05 • 5th Semester Milestone</span>
+          <p class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
+            "Waise bhi Alfiya madam ka ye 5th semester hai!"
+          </p>
+          <p class="text-sm sm:text-base font-bold text-slate-700 mt-1">
+            "Bas ek semester aur... phir college life ka chapter bhi close hone wala hai!"
+          </p>
+          <p class="text-base sm:text-lg font-extrabold text-amber-600 mt-2">
+            "Abhi enjoy nahi karenge toh kab karenge? Retirement ke baad?! 🤣"
+          </p>
+        </article>
+
+        <!-- Scene 6 — Reward -->
+        <article class="ch2-reveal party-card p-5 sm:p-6 bg-gradient-to-r from-teal-50 to-amber-50">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">Scene 06 • Aaj Ka Homework</span>
+          <p class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
+            "ITTI MEHNAT KI HAI TOH USKA REWARD BHI MILNA CHAIYE KI NAI?!"
+          </p>
+          <p class="text-base sm:text-lg font-extrabold text-teal-800 mt-2">
+            "Madam, aaj ka homework: Relax karna, khush rehna aur khud ko thoda appreciate karna!"
+          </p>
+        </article>
+      </div>
+
+      <!-- 4. INTERACTIVE TAP-TO-FLIP SURPRISE VOUCHER CARDS -->
+      <div class="mb-10">
+        <div class="text-center mb-4">
+          <h3 class="font-display text-xl sm:text-2xl font-extrabold text-white">
+            🎁 TAP TO UNLOCK YOUR POST-EXAM REWARDS
+          </h3>
+          <p class="text-xs sm:text-sm text-amber-200/85">Har card pe tap karke apna freedom pass dekho!</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Card 1 -->
+          <div class="flip-card" onclick="this.classList.toggle('is-flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 border-2 border-amber-200 shadow-lg">
+                <span class="text-3xl mb-2">🎁</span>
+                <p class="font-display font-extrabold text-lg">SURPRISE PASS #01</p>
+                <span class="text-xs font-mono mt-1 bg-black/15 px-3 py-1 rounded-full">Tap to Flip ↻</span>
+              </div>
+              <div class="flip-card-back bg-white text-slate-900 border-2 border-amber-400 shadow-lg">
+                <span class="text-3xl mb-1">😴</span>
+                <h4 class="font-display font-extrabold text-base sm:text-lg text-amber-700">10 Hours Uninterrupted Sleep Pass</h4>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">Subah alarm bajane waalon pe sakht karwai hogi! 😂</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="flip-card" onclick="this.classList.toggle('is-flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front bg-gradient-to-br from-rose-400 to-pink-600 text-white border-2 border-rose-200 shadow-lg">
+                <span class="text-3xl mb-2">✨</span>
+                <p class="font-display font-extrabold text-lg">SURPRISE PASS #02</p>
+                <span class="text-xs font-mono mt-1 bg-black/20 px-3 py-1 rounded-full">Tap to Flip ↻</span>
+              </div>
+              <div class="flip-card-back bg-white text-slate-900 border-2 border-rose-400 shadow-lg">
+                <span class="text-3xl mb-1">🍿</span>
+                <h4 class="font-display font-extrabold text-base sm:text-lg text-rose-600">Zero-Guilt Chill & Binge Voucher</h4>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">No syllabus guilt! Ab sirf favourite shows aur sukoon! 🎬</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="flip-card" onclick="this.classList.toggle('is-flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front bg-gradient-to-br from-teal-400 to-emerald-600 text-slate-950 border-2 border-teal-200 shadow-lg">
+                <span class="text-3xl mb-2">🍨</span>
+                <p class="font-display font-extrabold text-lg">SURPRISE PASS #03</p>
+                <span class="text-xs font-mono mt-1 bg-black/15 px-3 py-1 rounded-full">Tap to Flip ↻</span>
+              </div>
+              <div class="flip-card-back bg-white text-slate-900 border-2 border-teal-400 shadow-lg">
+                <span class="text-3xl mb-1">👑</span>
+                <h4 class="font-display font-extrabold text-base sm:text-lg text-teal-700">Official Treat Pending From Topper</h4>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">5th sem khatam hone ki khushi mein grand treat toh banti hai madam! 😋</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="flip-card" onclick="this.classList.toggle('is-flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front bg-gradient-to-br from-violet-400 to-indigo-600 text-white border-2 border-violet-200 shadow-lg">
+                <span class="text-3xl mb-2">🛡️</span>
+                <p class="font-display font-extrabold text-lg">SURPRISE PASS #04</p>
+                <span class="text-xs font-mono mt-1 bg-black/20 px-3 py-1 rounded-full">Tap to Flip ↻</span>
+              </div>
+              <div class="flip-card-back bg-white text-slate-900 border-2 border-violet-400 shadow-lg">
+                <span class="text-3xl mb-1">🚫📚</span>
+                <h4 class="font-display font-extrabold text-base sm:text-lg text-indigo-700">No More 'Padhai Karo' Lectures Pass</h4>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">Agle semester tak kisi ne syllabus ka naam liya toh direct block! 🤣</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. HYDERABADI POST-EXAM MEME WALL (8 MORE ORIGINAL JOKES) -->
+      <div class="mb-10">
+        <h3 class="font-display text-lg sm:text-xl font-extrabold text-amber-300 mb-4 text-center">
+          😂 HYDERABADI POST-EXAM MEME WALL
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="ch2-reveal rounded-2xl bg-white/10 border border-white/15 p-4 text-sm sm:text-base font-bold text-amber-50">
+            "Ab alarm sirf band karne ke liye bajega, uthne ke liye bilkul nai! ⏰🤣"
+          </div>
+          <div class="ch2-reveal rounded-2xl bg-white/10 border border-white/15 p-4 text-sm sm:text-base font-bold text-amber-50">
+            "Phone gallery se 'Important_Questions_Final_PDF' delete karne ka sukoon hi alag hai bhai! 🗑️✨"
+          </div>
+          <div class="ch2-reveal rounded-2xl bg-white/10 border border-white/15 p-4 text-sm sm:text-base font-bold text-amber-50">
+            "Ghar waalon ko ab lag raha hai bachchi free baithi hai — madam bachke rehna, kaam mat bata dena! 😂"
+          </div>
+          <div class="ch2-reveal rounded-2xl bg-white/10 border border-white/15 p-4 text-sm sm:text-base font-bold text-amber-50">
+            "5th sem khatam, ab toh senior-most vibes aa rahi hain Alfiya madam! 😎🎓"
+          </div>
+          <div class="ch2-reveal rounded-2xl bg-white/10 border border-white/15 p-4 text-sm sm:text-base font-bold text-amber-50">
+            "Pehle chai pi ke neend bhagate the, ab chai pi ke sukoon se soyenge! ☕😴"
+          </div>
+          <div class="ch2-reveal rounded-2xl bg-white/10 border border-white/15 p-4 text-sm sm:text-base font-bold text-amber-50">
+            "Koi pooche 'Kaisa gaya exam?' toh bas ek hi jawab: 'Jo likha hai examiner ke samajh mein aa jaye bas!' 🤣"
+          </div>
+          <div class="ch2-reveal rounded-2xl bg-white/10 border border-white/15 p-4 text-sm sm:text-base font-bold text-amber-50">
+            "Pen ki ink khatam hui ya nahi, par humari exam wali acting Oscar level thi! 🏆😂"
+          </div>
+          <div class="ch2-reveal rounded-2xl bg-white/10 border border-white/15 p-4 text-sm sm:text-base font-bold text-amber-50">
+            "Aaj se official status: 'Out of Syllabus, Out of Stress, Full On Rest!' 🌴✨"
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter 02 Navigation Footer -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+        <button
+          type="button"
+          onclick="switchChapter(1)"
+          class="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-amber-200 font-display font-bold text-sm border border-amber-300/30 transition"
+        >
+          ← Chapter 01
+        </button>
+
+        <button
+          type="button"
+          onclick="switchChapter(3)"
+          class="w-full sm:w-auto min-h-[52px] px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-400 hover:brightness-105 active:scale-95 text-slate-950 font-display font-extrabold text-base sm:text-lg shadow-lg transition flex items-center justify-center gap-2"
+        >
+          <span>Thoda Sukoon Chahiye? Chapter 03</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================================================
+         CHAPTER 03 — A LITTLE PEACE FOR YOU.
+         ======================================================================== -->
+    <section id="chapter-3" class="chapter-section hidden max-w-3xl mx-auto px-4 sm:px-6 pb-20 relative">
+
+      <!-- Subtle Islamic 8-Point Geometric Pattern Watermark -->
+      <div class="pointer-events-none fixed inset-0 opacity-[0.045] z-0" aria-hidden="true">
+        <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="islamic-star-pattern" width="80" height="80" patternUnits="userSpaceOnUse">
+              <path d="M40 4 L49 31 L76 40 L49 49 L40 76 L31 49 L4 40 L31 31 Z" fill="none" stroke="#8C6D2E" stroke-width="1.2"/>
+              <rect x="20" y="20" width="40" height="40" fill="none" stroke="#6E856F" stroke-width="1"/>
+              <circle cx="40" cy="40" r="8" fill="none" stroke="#8C6D2E" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#islamic-star-pattern)"/>
+        </svg>
+      </div>
+
+      <!-- Decorative Hanging Lanterns (Fanoos) & Crescent Moon Header -->
+      <div class="relative flex items-start justify-between px-4 sm:px-10 mb-4 pointer-events-none select-none" aria-hidden="true">
+        <!-- Left Lantern -->
+        <div class="lantern-sway flex flex-col items-center">
+          <div class="w-[1.5px] h-10 bg-amber-600/50"></div>
+          <svg class="w-11 h-16 drop-shadow-[0_6px_16px_rgba(200,162,82,0.55)]" viewBox="0 0 44 68" fill="none">
+            <path d="M22 2L28 10H16L22 2Z" fill="#C8A252"/>
+            <rect x="13" y="10" width="18" height="36" rx="6" fill="#FFF8E7" stroke="#C8A252" stroke-width="2"/>
+            <circle cx="22" cy="28" r="7" fill="#FDE68A" opacity="0.85"/>
+            <path d="M16 46H28L22 58L16 46Z" fill="#C8A252"/>
+          </svg>
+        </div>
+
+        <!-- Center Crescent Moon & Stars -->
+        <div class="pt-4 flex flex-col items-center">
+          <svg class="w-14 h-14 drop-shadow-[0_4px_14px_rgba(200,162,82,0.45)]" viewBox="0 0 64 64" fill="none">
+            <path d="M40 10C26.5 11.5 16 23 16 37C16 46.5 21 54.8 28.5 59.5C16.5 57.8 7.5 47.5 7.5 35C7.5 21.2 18.7 10 32.5 10C35.1 10 37.6 10.4 40 10Z" fill="#C8A252"/>
+            <circle cx="44" cy="22" r="2.2" fill="#C8A252"/>
+            <circle cx="51" cy="32" r="1.6" fill="#6E856F"/>
+            <circle cx="41" cy="39" r="1.8" fill="#C8A252"/>
+          </svg>
+          <span class="text-[11px] font-mono tracking-[0.22em] uppercase text-[#6E856F] font-bold mt-1">
+            CHAPTER 03 • SUKOON
+          </span>
+        </div>
+
+        <!-- Right Lantern -->
+        <div class="lantern-sway-delayed flex flex-col items-center">
+          <div class="w-[1.5px] h-14 bg-amber-600/50"></div>
+          <svg class="w-10 h-14 drop-shadow-[0_6px_16px_rgba(200,162,82,0.55)]" viewBox="0 0 44 68" fill="none">
+            <path d="M22 2L28 10H16L22 2Z" fill="#6E856F"/>
+            <rect x="13" y="10" width="18" height="36" rx="6" fill="#FFF8E7" stroke="#6E856F" stroke-width="2"/>
+            <circle cx="22" cy="28" r="7" fill="#FDE68A" opacity="0.85"/>
+            <path d="M16 46H28L22 58L16 46Z" fill="#6E856F"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Chapter 03 Dedicated Serene Music Player -->
+      <div class="sanctuary-card p-4 sm:p-5 mb-10 relative z-10">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#F3EBDD] border border-[#C8A252] text-[#8C6D2E] font-mono font-bold text-xs">
+              🕊️ 03
+            </span>
+            <div>
+              <p class="text-[11px] font-mono uppercase tracking-wider text-[#6E856F] font-bold">Chapter 03 Peaceful Melody</p>
+              <h2 class="text-sm sm:text-base font-serif font-bold text-[#2E2922]">A Little Peace (part3.mp3)</h2>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="status-ch3" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-[#FAF6EE] border border-[#C8A252]/40 text-[#6E856F]">
+              assets/audio/part3.mp3
+            </span>
+            <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg bg-[#6E856F] hover:bg-[#5B705C] text-white text-xs font-semibold shadow-sm transition">
+              <span>Load MP3</span>
+              <input type="file" accept="audio/*" class="hidden" onchange="loadLocalAudioFile(3, event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="play-btn-3"
+            onclick="toggleTrack(3)"
+            aria-label="Play or Pause Chapter 3 Track"
+            class="w-12 h-12 shrink-0 rounded-2xl bg-[#C8A252] hover:bg-[#B89142] active:scale-95 text-white shadow-sm flex items-center justify-center font-bold text-lg transition"
+          >
+            ▶
+          </button>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between text-[11px] font-mono font-semibold text-[#6E856F] mb-1">
+              <span id="cur-time-3">0:00</span>
+              <div id="eq-3" class="flex items-end gap-1 h-4" aria-hidden="true">
+                <span class="w-1 bg-[#C8A252] rounded-full h-1.5 transition-all duration-150"></span>
+                <span class="w-1 bg-[#6E856F] rounded-full h-2.5 transition-all duration-150"></span>
+                <span class="w-1 bg-[#C8A252] rounded-full h-2 transition-all duration-150"></span>
+                <span class="w-1 bg-[#6E856F] rounded-full h-3 transition-all duration-150"></span>
+                <span class="w-1 bg-[#C8A252] rounded-full h-1.5 transition-all duration-150"></span>
+              </div>
+              <span id="dur-time-3">0:00</span>
+            </div>
+            <input
+              type="range"
+              id="seek-3"
+              min="0"
+              max="100"
+              value="0"
+              step="0.1"
+              oninput="seekTrack(3, this.value)"
+              aria-label="Seek Chapter 3 Audio"
+              class="audio-range w-full text-[#C8A252]"
+            />
+          </div>
+
+          <div class="hidden sm:flex items-center gap-1.5 w-28 text-[#6E856F]">
+            <button type="button" onclick="toggleMute(3)" id="mute-btn-3" class="p-2 rounded-lg hover:bg-[#F3EBDD] text-sm" aria-label="Mute or Unmute">
+              🔊
+            </button>
+            <input
+              type="range"
+              id="vol-3"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.85"
+              oninput="setVolume(3, this.value)"
+              aria-label="Chapter 3 Volume"
+              class="audio-range w-full text-[#6E856F]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. GENTLE OPENING -->
+      <div class="ch3-reveal sanctuary-card p-6 sm:p-10 text-center mb-8 relative z-10">
+        <p class="font-serif text-2xl sm:text-3xl font-bold text-[#8C6D2E] tracking-wide mb-2">
+          ALFIYA...
+        </p>
+        <div class="inline-block px-4 py-1 rounded-full bg-[#6E856F]/15 text-[#536854] font-serif italic text-base sm:text-lg font-semibold mb-4">
+          Aaj Jummah hai.
+        </div>
+        <p class="text-base sm:text-lg text-[#3D372E] leading-relaxed max-w-xl mx-auto">
+          Exams ke in dino mein aapne bohot mehnat ki, bohot tension li aur shayad abhi bhi result ko lekar soch rahi hongi.
+        </p>
+      </div>
+
+      <!-- 2. EMOTIONAL REASSURANCE -->
+      <div class="space-y-4 mb-8 relative z-10">
+        <div class="ch3-reveal sanctuary-card p-5 sm:p-7 border-l-4 border-l-[#C8A252]">
+          <p class="text-base sm:text-lg text-[#2E2922] leading-relaxed">
+            Yaad rakhiye, <span class="font-semibold text-[#8C6D2E]">Allah har ek raat ki jaag aur har sincere mehnat ko dekhta hai</span>. Kisi ki bhi sachchi koshish kabhi zaya nahi hoti.
+          </p>
+        </div>
+
+        <div class="ch3-reveal sanctuary-card p-5 sm:p-7 border-l-4 border-l-[#6E856F]">
+          <p class="text-base sm:text-lg text-[#2E2922] leading-relaxed">
+            Results humare haath mein nahi hote — humare ikhtiyar mein sirf <span class="font-semibold text-[#536854]">mehnat aur dua</span> hoti hai. Aur aapne apni taraf se poori imaandari se apna best diya hai.
+          </p>
+        </div>
+
+        <div class="ch3-reveal sanctuary-card p-5 sm:p-7 border-l-4 border-l-[#C8A252]">
+          <p class="text-base sm:text-lg text-[#2E2922] leading-relaxed">
+            Aane wale kal ki fikar mein aaj ke sukoon aur khushi ko kam mat hone dijiye. Itni mehnat ke baad aap dil se <span class="font-semibold text-[#8C6D2E]">sukoon aur khushi ki haqdaar</span> hain.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3. HEARTFELT DUA CARD -->
+      <div class="ch3-reveal rounded-3xl p-6 sm:p-9 mb-8 bg-gradient-to-b from-[#FFFDF8] to-[#F5ECDA] border-2 border-[#C8A252] shadow-[0_14px_38px_rgba(200,162,82,0.16)] text-center relative z-10">
+        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#C8A252]/15 text-[#8C6D2E] font-mono text-xs font-bold uppercase tracking-widest mb-4">
+          <span>🤲</span>
+          <span>A Special Dua For You</span>
+        </div>
+
+        <blockquote class="font-serif italic text-lg sm:text-2xl text-[#2E2922] leading-relaxed">
+          "Ya Allah, Alfiya ki saari mehnat ko qubool farma. Uske ilm mein barkat ata farma, uske exams ke results ko uske haq mein behtareen bana, uske dil se har pareshani aur darr door farma. Use kamyabi, sukoon, sehat aur khushiyan ata farma. Ameen."
+        </blockquote>
+      </div>
+
+      <!-- 4. PERSONAL COMFORTING MESSAGE -->
+      <div class="ch3-reveal sanctuary-card p-6 sm:p-8 mb-8 bg-[#6E856F]/[0.07] border-[#6E856F]/35 relative z-10">
+        <p class="text-base sm:text-lg text-[#2E2922] leading-relaxed text-center">
+          "Kuch nahi hota, tension mat lo. <span class="font-semibold text-[#536854]">Main hoon na, Allah hai na.</span> Aap apni taraf se mehnat kar chuki hain. Ab apne Rab par bharosa rakhiye. Allah har mehnat ko dekhta hai aur kisi ki sincere koshish zaya nahi hoti."
+        </p>
+      </div>
+
+      <!-- 5. CUTE MOMENT (SUBTLE & SWEET) -->
+      <div class="ch3-reveal sanctuary-card p-6 sm:p-7 mb-10 text-center bg-gradient-to-r from-[#FAF6EE] via-[#FFFDF9] to-[#FAF6EE] border-[#C8A252]/50 relative z-10">
+        <p class="text-sm sm:text-base font-medium text-[#6E856F] mb-1.5">
+          Aur ek baat kahun? 😅
+        </p>
+        <p class="font-serif text-lg sm:text-xl font-bold text-[#2E2922]">
+          "Aap padhte hue bhi acche dikhte hain."
+        </p>
+        <p class="text-sm sm:text-base text-[#5C5346] mt-1.5">
+          Matlab books ke saath bhi itni elegance maintain karna koi aapse seekhe! ❤️
+        </p>
+      </div>
+
+      <!-- Peaceful Mosque Silhouette Horizon Illustration -->
+      <div class="w-full overflow-hidden rounded-t-3xl pt-4 relative z-10" aria-hidden="true">
+        <svg viewBox="0 0 800 130" class="w-full h-24 sm:h-32 block" preserveAspectRatio="none">
+          <!-- Soft Golden Horizon Glow -->
+          <defs>
+            <linearGradient id="mosqueFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6E856F" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#C8A252" stop-opacity="0.22"/>
+            </linearGradient>
+          </defs>
+          <!-- Minarets & Central Dome Silhouette -->
+          <path d="M0 130 L0 105 L140 105 L140 48 L146 32 L152 48 L152 105 L260 105 Q310 62 340 62 Q370 25 400 22 Q430 25 460 62 Q490 62 540 105 L648 105 L648 48 L654 32 L660 48 L660 105 L800 105 L800 130 Z" fill="url(#mosqueFill)"/>
+        </svg>
+      </div>
+
+      <!-- 6. FINAL CLOSING -->
+      <div class="ch3-reveal sanctuary-card p-7 sm:p-10 text-center relative z-10 border-2 border-[#C8A252]/60">
+        <p class="font-serif text-xl sm:text-2xl text-[#2E2922] mb-2">
+          Exams khatam hogaye Alfiya...
+        </p>
+        <p class="text-base sm:text-lg text-[#5C5346] mb-3">
+          Ab thoda muskura bhi dijiye.
+        </p>
+        <p class="font-serif italic text-base sm:text-lg text-[#6E856F] mb-5">
+          May Allah bless you with everything that is best for you.
+        </p>
+
+        <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-[#8C6D2E] tracking-wide mb-6">
+          JUMMAH MUBARAK ❤️
+        </h2>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            type="button"
+            onclick="switchChapter(2)"
+            class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F3EBDD] hover:bg-[#EAE0CC] text-[#5C5346] text-xs sm:text-sm font-bold border border-[#C8A252]/40 transition"
+          >
+            ← Chapter 02
+          </button>
+
+          <button
+            type="button"
+            onclick="revealFinalSignature()"
+            class="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl bg-gradient-to-r from-[#C8A252] to-[#B58D3D] hover:brightness-105 active:scale-95 text-white font-display font-bold text-sm sm:text-base shadow-md transition"
+          >
+            Complete Experience ✨
+          </button>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           FINAL SIGNATURE — MADE WITH LOVE (ABSOLUTE LAST ELEMENT OF WEBSITE)
+           ====================================================================== -->
+      <div
+        id="final-signature-stage"
+        class="mt-16 pt-16 pb-20 px-4 rounded-3xl text-center bg-gradient-to-b from-transparent via-[#F6EBD4]/85 to-[#EFE0C2] transition-all duration-1000"
+      >
+        <div class="w-16 h-[1.5px] bg-gradient-to-r from-transparent via-[#C8A252] to-transparent mx-auto mb-6"></div>
+        <p
+          id="final-signature-text"
+          class="font-script text-4xl sm:text-5xl md:text-6xl text-[#8C6D2E] signature-glow tracking-wide select-none"
+        >
+          Made with love, by MJA <span class="heart-pulse not-italic text-2xl sm:text-3xl align-middle">❤️</span>
+        </p>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       MODULAR APPLICATION ARCHITECTURE (ES6+)
+       ========================================================================== -->
+  <script>
+    /**
+     * 01. GLOBAL STATE & ACCESSIBILITY PREFERENCES
+     */
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobileViewport = () => window.innerWidth < 640;
+
+    const AppState = {
+      currentChapter: 1,
+      visitedChapters: new Set([1]),
+      activeTrack: null,
+      partyClicks: 0,
+      vipAccepted: false,
+      lastResultTier: null, // 'topper' | 'jande'
+      subjects: [
+        { id: 'english', name: 'English', score: 70, icon: '📖' },
+        { id: 'telugu', name: 'Telugu', score: 66, icon: '✍️' },
+        { id: 'ge', name: 'GE', score: 74, icon: '⚖️' },
+        { id: 'chemistry', name: 'Chemistry', score: 64, icon: '🧪' },
+        { id: 'maths', name: 'Maths', score: 68, icon: '📐' },
+        { id: 'physics', name: 'Physics', score: 70, icon: '⚛️' }
+      ]
+    };
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    /**
+     * 02. DEDICATED THREE-TRACK AUDIO ENGINE + WEB AUDIO API VISUALIZER
+     */
+    const AudioEngine = {
+      ctx: null,
+      analysers: {},
+      dataArrays: {},
+      connected: {},
+      fadeIntervals: {},
+
+      init() {
+        [1, 2, 3].forEach((ch) => {
+          const audio = document.getElementById(`audio-ch${ch}`);
+          const statusEl = document.getElementById(`status-ch${ch}`);
+          const seekEl = document.getElementById(`seek-${ch}`);
+          const curEl = document.getElementById(`cur-time-${ch}`);
+          const durEl = document.getElementById(`dur-time-${ch}`);
+
+          audio.volume = 0.85;
+
+          audio.addEventListener('loadedmetadata', () => {
+            if (isFinite(audio.duration)) {
+              durEl.textContent = this.formatTime(audio.duration);
+              statusEl.textContent = 'Ready to Play ♪';
+            }
+          });
+
+          audio.addEventListener('timeupdate', () => {
+            if (isFinite(audio.duration) && audio.duration > 0) {
+              seekEl.value = (audio.currentTime / audio.duration) * 100;
+              curEl.textContent = this.formatTime(audio.currentTime);
+            }
+          });
+
+          audio.addEventListener('ended', () => {
+            document.getElementById(`play-btn-${ch}`).textContent = '▶';
+            if (AppState.activeTrack === ch) AppState.activeTrack = null;
+          });
+
+          audio.addEventListener('error', () => {
+            statusEl.textContent = `Ready for assets/audio/part${ch}.mp3`;
+          });
+        });
+
+        this.startVisualizerLoop();
+      },
+
+      ensureAudioContext(ch) {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          if (this.ctx && !this.connected[ch]) {
+            const audio = document.getElementById(`audio-ch${ch}`);
+            const source = this.ctx.createMediaElementSource(audio);
+            const analyser = this.ctx.createAnalyser();
+            analyser.fftSize = 32;
+            source.connect(analyser);
+            analyser.connect(this.ctx.destination);
+            this.analysers[ch] = analyser;
+            this.dataArrays[ch] = new Uint8Array(analyser.frequencyBinCount);
+            this.connected[ch] = true;
+          }
+        } catch (err) {
+          // Graceful fallback to harmonic visual bars if CORS restricts Web Audio analyser
+          this.connected[ch] = 'fallback';
+        }
+      },
+
+      formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      },
+
+      fadeOutAndPause(ch) {
+        const audio = document.getElementById(`audio-ch${ch}`);
+        const btn = document.getElementById(`play-btn-${ch}`);
+        if (!audio) return;
+
+        clearInterval(this.fadeIntervals[ch]);
+        if (audio.paused) {
+          btn.textContent = '▶';
+          return;
+        }
+
+        const targetVol = parseFloat(document.getElementById(`vol-${ch}`)?.value || 0.85);
+        this.fadeIntervals[ch] = setInterval(() => {
+          if (audio.volume > 0.08) {
+            audio.volume = Math.max(0, audio.volume - 0.08);
+          } else {
+            clearInterval(this.fadeIntervals[ch]);
+            audio.pause();
+            audio.volume = targetVol;
+            btn.textContent = '▶';
+          }
+        }, 40);
+      },
+
+      stopAllExcept(keepCh) {
+        [1, 2, 3].forEach((ch) => {
+          if (ch !== keepCh) {
+            this.fadeOutAndPause(ch);
+          }
+        });
+      },
+
+      startVisualizerLoop() {
+        const tick = () => {
+          const t = performance.now() * 0.005;
+          [1, 2, 3].forEach((ch) => {
+            const audio = document.getElementById(`audio-ch${ch}`);
+            const eqContainer = document.getElementById(`eq-${ch}`);
+            if (!eqContainer) return;
+            const bars = eqContainer.children;
+            const isPlaying = audio && !audio.paused;
+
+            if (!isPlaying) {
+              for (let i = 0; i < bars.length; i++) {
+                bars[i].style.height = '5px';
+              }
+              return;
+            }
+
+            let freqData = null;
+            if (this.analysers[ch] && this.dataArrays[ch]) {
+              this.analysers[ch].getByteFrequencyData(this.dataArrays[ch]);
+              const sum = this.dataArrays[ch].reduce((a, b) => a + b, 0);
+              if (sum > 0) freqData = this.dataArrays[ch];
+            }
+
+            for (let i = 0; i < bars.length; i++) {
+              let h = 6;
+              if (freqData) {
+                const val = freqData[(i * 2) % freqData.length] || 0;
+                h = Math.max(5, Math.min(16, (val / 255) * 16));
+              } else {
+                // Smooth organic harmonic wave fallback
+                h = 6 + Math.abs(Math.sin(t + i * 0.9)) * 10;
+              }
+              bars[i].style.height = `${h.toFixed(1)}px`;
+            }
+          });
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    };
+
+    function toggleTrack(ch) {
+      const audio = document.getElementById(`audio-ch${ch}`);
+      const btn = document.getElementById(`play-btn-${ch}`);
+      const statusEl = document.getElementById(`status-ch${ch}`);
+
+      if (audio.paused) {
+        AudioEngine.stopAllExcept(ch);
+        AudioEngine.ensureAudioContext(ch);
+        const volSlider = document.getElementById(`vol-${ch}`);
+        audio.volume = volSlider ? parseFloat(volSlider.value) : 0.85;
+
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              btn.textContent = '⏸';
+              AppState.activeTrack = ch;
+              statusEl.textContent = 'Playing ♪';
+            })
+            .catch(() => {
+              btn.textContent = '▶';
+              statusEl.textContent = `Use "Load MP3" or add assets/audio/part${ch}.mp3`;
+            });
+        }
+      } else {
+        audio.pause();
+        btn.textContent = '▶';
+        statusEl.textContent = 'Paused';
+        if (AppState.activeTrack === ch) AppState.activeTrack = null;
+      }
+    }
+
+    function seekTrack(ch, percent) {
+      const audio = document.getElementById(`audio-ch${ch}`);
+      if (audio && isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime = (parseFloat(percent) / 100) * audio.duration;
+      }
+    }
+
+    function setVolume(ch, val) {
+      const audio = document.getElementById(`audio-ch${ch}`);
+      const muteBtn = document.getElementById(`mute-btn-${ch}`);
+      if (audio) {
+        audio.volume = parseFloat(val);
+        audio.muted = parseFloat(val) === 0;
+        if (muteBtn) muteBtn.textContent = audio.muted ? '🔇' : '🔊';
+      }
+    }
+
+    function toggleMute(ch) {
+      const audio = document.getElementById(`audio-ch${ch}`);
+      const muteBtn = document.getElementById(`mute-btn-${ch}`);
+      if (audio) {
+        audio.muted = !audio.muted;
+        if (muteBtn) muteBtn.textContent = audio.muted ? '🔇' : '🔊';
+      }
+    }
+
+    function loadLocalAudioFile(ch, event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const audio = document.getElementById(`audio-ch${ch}`);
+      const statusEl = document.getElementById(`status-ch${ch}`);
+      const objectUrl = URL.createObjectURL(file);
+      audio.src = objectUrl;
+      audio.load();
+      statusEl.textContent = file.name.slice(0, 22);
+      toggleTrack(ch);
+    }
+
+    /**
+     * 03. CANVAS PARTICLE & CELEBRATION FX ENGINE (AMBIENT + BURST LAYERS)
+     */
+    const ParticleFX = {
+      ambientCanvas: null,
+      ambientCtx: null,
+      burstCanvas: null,
+      burstCtx: null,
+      ambientItems: [],
+      burstItems: [],
+      width: 0,
+      height: 0,
+
+      init() {
+        this.ambientCanvas = document.getElementById('ambient-canvas');
+        this.ambientCtx = this.ambientCanvas.getContext('2d');
+        this.burstCanvas = document.getElementById('burst-canvas');
+        this.burstCtx = this.burstCanvas.getContext('2d');
+
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.seedAmbientForChapter(1);
+        this.loop();
+      },
+
+      resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+
+        [this.ambientCanvas, this.burstCanvas].forEach((c) => {
+          c.width = this.width * dpr;
+          c.height = this.height * dpr;
+          c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+      },
+
+      seedAmbientForChapter(ch) {
+        this.ambientItems = [];
+        if (prefersReducedMotion) return;
+        const count = isMobileViewport() ? 14 : 26;
+
+        for (let i = 0; i < count; i++) {
+          if (ch === 1) {
+            // Floating exam papers, pencils & stars
+            const kinds = ['paper', 'pencil', 'star'];
+            this.ambientItems.push({
+              kind: kinds[i % kinds.length],
+              x: Math.random() * this.width,
+              y: Math.random() * this.height,
+              vx: (Math.random() - 0.5) * 0.45,
+              vy: -0.25 - Math.random() * 0.4,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.015,
+              size: 12 + Math.random() * 10
+            });
+          } else if (ch === 2) {
+            // Festive balloons & golden bokeh lights
+            const colors = ['#F59E0B', '#FB7185', '#2DD4BF', '#A78BFA', '#FDE047'];
+            this.ambientItems.push({
+              kind: i % 3 === 0 ? 'balloon' : 'bokeh',
+              color: colors[i % colors.length],
+              x: Math.random() * this.width,
+              y: Math.random() * this.height,
+              vx: (Math.random() - 0.5) * 0.4,
+              vy: -0.45 - Math.random() * 0.65,
+              size: i % 3 === 0 ? 14 + Math.random() * 8 : 6 + Math.random() * 14,
+              phase: Math.random() * Math.PI * 2
+            });
+          } else {
+            // Chapter 3: Soft floating champagne-gold embers
+            this.ambientItems.push({
+              kind: 'ember',
+              x: Math.random() * this.width,
+              y: Math.random() * this.height,
+              vx: (Math.random() - 0.5) * 0.22,
+              vy: -0.18 - Math.random() * 0.28,
+              size: 2.5 + Math.random() * 4,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      },
+
+      launchConfetti(amount = 85) {
+        if (prefersReducedMotion) return;
+        const cap = isMobileViewport() ? Math.min(amount, 65) : amount;
+        const colors = ['#FACC15', '#2563EB', '#DC2626', '#10B981', '#F59E0B', '#FB7185', '#2DD4BF'];
+
+        for (let i = 0; i < cap; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+          const speed = 6 + Math.random() * 10;
+          this.burstItems.push({
+            type: 'confetti',
+            x: this.width * (0.2 + Math.random() * 0.6),
+            y: this.height * 0.55,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2,
+            gravity: 0.24,
+            color: colors[i % colors.length],
+            w: 7 + Math.random() * 6,
+            h: 4 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.2,
+            life: 1
+          });
+        }
+      },
+
+      launchFireworks() {
+        if (prefersReducedMotion) return;
+        const bursts = isMobileViewport() ? 2 : 3;
+        const colors = ['#FACC15', '#FB7185', '#38BDF8', '#34D399', '#F472B6'];
+
+        for (let b = 0; b < bursts; b++) {
+          const cx = this.width * (0.25 + Math.random() * 0.5);
+          const cy = this.height * (0.22 + Math.random() * 0.28);
+          const color = colors[b % colors.length];
+          const sparks = isMobileViewport() ? 28 : 42;
+
+          for (let i = 0; i < sparks; i++) {
+            const ang = (Math.PI * 2 * i) / sparks;
+            const spd = 2.5 + Math.random() * 4.5;
+            this.burstItems.push({
+              type: 'spark',
+              x: cx,
+              y: cy,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              gravity: 0.06,
+              color,
+              size: 3 + Math.random() * 2,
+              life: 1
+            });
+          }
+        }
+      },
+
+      loop() {
+        // Clear both canvases
+        this.ambientCtx.clearRect(0, 0, this.width, this.height);
+        this.burstCtx.clearRect(0, 0, this.width, this.height);
+
+        // Draw Ambient Chapter Particles
+        for (const p of this.ambientItems) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -30) p.y = this.height + 25;
+          if (p.x < -30) p.x = this.width + 25;
+          if (p.x > this.width + 30) p.x = -25;
+
+          this.ambientCtx.save();
+          this.ambientCtx.translate(p.x, p.y);
+
+          if (p.kind === 'paper') {
+            p.rot += p.vrot;
+            this.ambientCtx.rotate(p.rot);
+            this.ambientCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            this.ambientCtx.strokeStyle = 'rgba(37, 99, 235, 0.28)';
+            this.ambientCtx.lineWidth = 1.3;
+            this.ambientCtx.fillRect(-p.size / 2, -p.size * 0.65, p.size, p.size * 1.3);
+            this.ambientCtx.strokeRect(-p.size / 2, -p.size * 0.65, p.size, p.size * 1.3);
+          } else if (p.kind === 'pencil') {
+            p.rot += p.vrot;
+            this.ambientCtx.rotate(p.rot);
+            this.ambientCtx.fillStyle = 'rgba(250, 204, 21, 0.55)';
+            this.ambientCtx.fillRect(-p.size * 0.7, -2.5, p.size * 1.4, 5);
+          } else if (p.kind === 'star') {
+            this.ambientCtx.fillStyle = 'rgba(220, 38, 38, 0.25)';
+            this.ambientCtx.beginPath();
+            this.ambientCtx.arc(0, 0, 3.5, 0, Math.PI * 2);
+            this.ambientCtx.fill();
+          } else if (p.kind === 'balloon') {
+            p.phase += 0.03;
+            this.ambientCtx.translate(Math.sin(p.phase) * 6, 0);
+            this.ambientCtx.fillStyle = p.color;
+            this.ambientCtx.globalAlpha = 0.28;
+            this.ambientCtx.beginPath();
+            this.ambientCtx.ellipse(0, 0, p.size * 0.78, p.size, 0, 0, Math.PI * 2);
+            this.ambientCtx.fill();
+          } else if (p.kind === 'bokeh') {
+            p.phase += 0.025;
+            this.ambientCtx.fillStyle = p.color;
+            this.ambientCtx.globalAlpha = 0.14 + Math.sin(p.phase) * 0.06;
+            this.ambientCtx.beginPath();
+            this.ambientCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+            this.ambientCtx.fill();
+          } else if (p.kind === 'ember') {
+            p.phase += 0.03;
+            const alpha = 0.35 + Math.sin(p.phase) * 0.25;
+            this.ambientCtx.fillStyle = `rgba(200, 162, 82, ${alpha})`;
+            this.ambientCtx.beginPath();
+            this.ambientCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+            this.ambientCtx.fill();
+          }
+
+          this.ambientCtx.restore();
+        }
+
+        // Draw Foreground Confetti & Fireworks
+        for (let i = this.burstItems.length - 1; i >= 0; i--) {
+          const b = this.burstItems[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += b.gravity;
+          b.life -= b.type === 'spark' ? 0.018 : 0.012;
+
+          if (b.life <= 0 || b.y > this.height + 30) {
+            this.burstItems.splice(i, 1);
+            continue;
+          }
+
+          this.burstCtx.save();
+          this.burstCtx.globalAlpha = Math.max(0, b.life);
+          this.burstCtx.translate(b.x, b.y);
+
+          if (b.type === 'confetti') {
+            b.rot += b.vrot;
+            this.burstCtx.rotate(b.rot);
+            this.burstCtx.fillStyle = b.color;
+            this.burstCtx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+          } else {
+            this.burstCtx.fillStyle = b.color;
+            this.burstCtx.beginPath();
+            this.burstCtx.arc(0, 0, b.size, 0, Math.PI * 2);
+            this.burstCtx.fill();
+          }
+          this.burstCtx.restore();
+        }
+
+        requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    /**
+     * 04. CHAPTER NAVIGATION & UNIQUE FULL-SCREEN TRANSITIONS
+     */
+    function updateNavUI(ch) {
+      document.body.classList.remove('theme-ch1', 'theme-ch2', 'theme-ch3');
+      document.body.classList.add(`theme-ch${ch}`);
+
+      const progressBar = document.getElementById('global-progress-bar');
+      const progressLabel = document.getElementById('nav-progress-label');
+      const navDot = document.getElementById('nav-dot');
+
+      progressBar.style.width = `${(ch / 3) * 100}%`;
+      progressLabel.textContent = `${ch} / 3`;
+
+      if (ch === 1) {
+        progressBar.className = 'h-full bg-blue-600 transition-all duration-500 rounded-full';
+        navDot.className = 'w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse';
+      } else if (ch === 2) {
+        progressBar.className = 'h-full bg-gradient-to-r from-amber-400 to-rose-400 transition-all duration-500 rounded-full';
+        navDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+      } else {
+        progressBar.className = 'h-full bg-[#C8A252] transition-all duration-500 rounded-full';
+        navDot.className = 'w-2.5 h-2.5 rounded-full bg-[#6E856F] animate-pulse';
+      }
+
+      document.querySelectorAll('[data-chapter-btn]').forEach((btn) => {
+        const btnCh = parseInt(btn.getAttribute('data-chapter-btn'), 10);
+        const isActive = btnCh === ch;
+
+        if (ch === 1) {
+          btn.className = isActive
+            ? 'chapter-pill px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 border-2 border-slate-900 bg-yellow-300 text-slate-900 shadow-[2px_2px_0px_#111827]'
+            : 'chapter-pill px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 border border-slate-300 bg-white/80 text-slate-700 hover:bg-slate-100';
+        } else if (ch === 2) {
+          btn.className = isActive
+            ? 'chapter-pill px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 border border-amber-300 bg-gradient-to-r from-amber-400 to-rose-400 text-slate-950 shadow'
+            : 'chapter-pill px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 border border-white/15 bg-white/10 text-amber-100 hover:bg-white/20';
+        } else {
+          btn.className = isActive
+            ? 'chapter-pill px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 border border-[#C8A252] bg-[#C8A252] text-white shadow-sm'
+            : 'chapter-pill px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 border border-[#C8A252]/35 bg-[#FFFDF8] text-[#5C5346] hover:bg-[#F3EBDD]';
+        }
+      });
+
+      AppState.visitedChapters.forEach((vCh) => {
+        const checkEl = document.getElementById(`check-ch${vCh}`);
+        if (checkEl) checkEl.classList.remove('hidden');
+      });
+    }
+
+    function switchChapter(targetCh) {
+      if (targetCh === AppState.currentChapter && AppState.visitedChapters.has(targetCh)) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Stop previous chapter track smoothly
+      AudioEngine.stopAllExcept(targetCh);
+
+      const overlay = document.getElementById('chapter-transition-overlay');
+      const inner = document.getElementById('transition-inner');
+      const badge = document.getElementById('transition-badge');
+      const title = document.getElementById('transition-title');
+      const sub = document.getElementById('transition-sub');
+
+      if (targetCh === 1) {
+        overlay.style.background = '#FFFDF7';
+        inner.className = 'px-7 py-8 rounded-3xl text-center max-w-md mx-4 border-4 border-red-600 bg-red-50 text-red-600 -rotate-2 shadow-2xl';
+        badge.className = 'inline-block px-4 py-1 rounded-full text-xs font-mono font-bold tracking-widest uppercase mb-3 bg-red-600 text-white';
+        badge.textContent = 'EXAM PAPER PAGE-TURN';
+        title.textContent = 'EXAM CHAPTER';
+        sub.textContent = '12 Nov se 27 Nov ka safar...';
+      } else if (targetCh === 2) {
+        overlay.style.background = 'radial-gradient(circle at center, #352459 0%, #1E1633 100%)';
+        inner.className = 'px-7 py-8 rounded-3xl text-center max-w-md mx-4 border-2 border-amber-300 bg-white/10 backdrop-blur-md text-amber-300 shadow-2xl';
+        badge.className = 'inline-block px-4 py-1 rounded-full text-xs font-mono font-bold tracking-widest uppercase mb-3 bg-gradient-to-r from-amber-400 to-rose-400 text-slate-950';
+        badge.textContent = 'SPOTLIGHT & CONFETTI SWEEP';
+        title.textContent = 'PARTY SHURU! 🎉';
+        sub.textContent = 'Syllabus closed, celebration mode unlocked!';
+        ParticleFX.launchConfetti(75);
+      } else {
+        overlay.style.background = 'linear-gradient(180deg, #FAF6EE 0%, #EFE2C6 100%)';
+        inner.className = 'px-7 py-8 rounded-3xl text-center max-w-md mx-4 border border-[#C8A252] bg-[#FFFDF8]/90 text-[#8C6D2E] shadow-xl';
+        badge.className = 'inline-block px-4 py-1 rounded-full text-xs font-mono font-bold tracking-widest uppercase mb-3 bg-[#C8A252]/20 text-[#6E856F]';
+        badge.textContent = 'WARM VELVET FADE';
+        title.textContent = 'A LITTLE PEACE...';
+        sub.textContent = 'Sukoon, dua aur Jummah ki barkat ✨';
+      }
+
+      const activateChapterDOM = () => {
+        document.querySelectorAll('.chapter-section').forEach((sec) => sec.classList.add('hidden'));
+        document.getElementById(`chapter-${targetCh}`).classList.remove('hidden');
+
+        AppState.currentChapter = targetCh;
+        AppState.visitedChapters.add(targetCh);
+        updateNavUI(targetCh);
+        ParticleFX.seedAmbientForChapter(targetCh);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+
+        // Animate visible chapter cards cleanly
+        gsap.fromTo(
+          `.ch${targetCh}-reveal`,
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.55, stagger: 0.08, ease: 'power2.out', clearProps: 'transform' }
+        );
+
+        if (targetCh === 1) playChapter1Intro();
+      };
+
+      if (prefersReducedMotion) {
+        activateChapterDOM();
+        return;
+      }
+
+      gsap.killTweensOf(overlay);
+      const tl = gsap.timeline();
+      tl.set(overlay, { visibility: 'visible', opacity: 0 })
+        .to(overlay, { opacity: 1, duration: 0.32, ease: 'power2.inOut' })
+        .fromTo(inner, { scale: 0.88, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.28, ease: 'back.out(1.6)' }, '<0.05')
+        .add(() => activateChapterDOM())
+        .to(overlay, { opacity: 0, duration: 0.42, delay: 0.35, ease: 'power2.out' })
+        .set(overlay, { visibility: 'hidden' });
+    }
+
+    /**
+     * 05. CHAPTER 01: DRAMATIC EXAM COUNTDOWN INTRO + SATISFACTION METER
+     */
+    function playChapter1Intro() {
+      const dayNum = document.getElementById('cal-day-num');
+      const dayNote = document.getElementById('cal-day-note');
+      const calWidget = document.getElementById('calendar-widget');
+
+      if (prefersReducedMotion) {
+        dayNum.textContent = '27';
+        dayNote.textContent = 'EXAMS OVER!';
+        return;
+      }
+
+      const steps = ['#intro-step-1', '#intro-step-2', '#intro-step-3', '#intro-step-4', '#intro-step-5', '#intro-step-6'];
+      gsap.killTweensOf(steps);
+      gsap.set(steps, { opacity: 0, y: 16 });
+      gsap.set('#intro-step-5', { scale: 1.45, rotation: -12 });
+
+      const dates = [
+        { d: '12', n: 'EXAM DAY 01 😭' },
+        { d: '14', n: 'REVISION MODE 📚' },
+        { d: '17', n: 'BHAGWAN BHAROSE 🙏' },
+        { d: '20', n: 'COFFEE & NOTES ☕' },
+        { d: '23', n: 'BAS THODA AUR ⏳' },
+        { d: '26', n: 'LAST NIGHT DRAMA 🌙' },
+        { d: '27', n: 'FINAL PAPER DONE! 🎉' }
+      ];
+
+      const tl = gsap.timeline();
+      tl.to('#intro-step-1', { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' })
+        .to('#intro-step-2', { opacity: 1, y: 0, duration: 0.3 }, '+=0.1');
+
+      // Rapid calendar flip simulation
+      dates.forEach((item, idx) => {
+        tl.to(calWidget, {
+          rotationX: idx % 2 === 0 ? 18 : -18,
+          scale: 1.05,
+          duration: 0.09,
+          onStart: () => {
+            dayNum.textContent = item.d;
+            dayNote.textContent = item.n;
+          }
+        }).to(calWidget, { rotationX: 0, scale: 1, duration: 0.08 });
+      });
+
+      tl.to('#intro-step-3', { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' })
+        .to('#intro-step-4', { opacity: 1, y: 0, duration: 0.3 }, '+=0.12')
+        .to('#intro-step-5', {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          rotation: -3,
+          duration: 0.35,
+          ease: 'back.out(2.2)',
+          onComplete: () => {
+            gsap.fromTo('#ch1-intro-stage', { x: -5 }, { x: 5, duration: 0.06, repeat: 4, yoyo: true, clearProps: 'x' });
+          }
+        }, '+=0.1')
+        .to('#intro-step-6', {
+          opacity: 1,
+          y: 0,
+          duration: 0.4,
+          ease: 'back.out(1.5)',
+          onStart: () => ParticleFX.launchConfetti(45)
+        }, '+=0.1');
+    }
+
+    function getReactionForScore(val) {
+      if (val <= 20) {
+        return {
+          text: 'Arey baap re! Paper ne toh personal dushmani nikal li! 😭',
+          barColor: 'bg-red-600',
+          badgeBg: 'bg-red-100 text-red-800 border-red-300'
+        };
+      }
+      if (val <= 40) {
+        return {
+          text: 'Kuch toh likhke aaye... Allah malik! 😂',
+          barColor: 'bg-orange-500',
+          badgeBg: 'bg-orange-100 text-orange-800 border-orange-300'
+        };
+      }
+      if (val <= 50) {
+        return {
+          text: 'Border pe khade hain madam! 🤣',
+          barColor: 'bg-amber-500',
+          badgeBg: 'bg-amber-100 text-amber-900 border-amber-300'
+        };
+      }
+      if (val <= 70) {
+        return {
+          text: 'Accha ji! Kuch toh preparation kaam aayi!',
+          barColor: 'bg-blue-600',
+          badgeBg: 'bg-blue-100 text-blue-800 border-blue-300'
+        };
+      }
+      if (val <= 90) {
+        return {
+          text: 'OHO! Topper material detected!',
+          barColor: 'bg-emerald-600',
+          badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-300'
+        };
+      }
+      return {
+        text: 'Madam ne paper ku hi paper bana diya! 🔥',
+        barColor: 'bg-yellow-500',
+        badgeBg: 'bg-yellow-200 text-slate-900 border-slate-900'
+      };
+    }
+
+    function renderSubjectsGrid() {
+      const container = document.getElementById('subjects-container');
+      container.innerHTML = AppState.subjects
+        .map((sub, index) => {
+          const meta = getReactionForScore(sub.score);
+          return `
+            <div class="rounded-2xl border-2 border-slate-900 bg-slate-50/90 p-4 shadow-[3px_3px_0px_#111827]">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">${sub.icon}</span>
+                  <label for="slider-${sub.id}" class="font-display font-extrabold text-base sm:text-lg text-slate-900">
+                    ${sub.name}
+                  </label>
+                </div>
+                <span id="pct-${sub.id}" class="font-mono font-extrabold text-sm sm:text-base px-2.5 py-0.5 rounded-lg bg-slate-900 text-yellow-300">
+                  ${sub.score}%
+                </span>
+              </div>
+
+              <!-- Animated Progress Bar -->
+              <div class="w-full h-3 rounded-full bg-slate-200 border border-slate-900 overflow-hidden mb-1">
+                <div id="bar-${sub.id}" class="h-full ${meta.barColor} transition-all duration-150" style="width: ${sub.score}%"></div>
+              </div>
+
+              <!-- Touch-Friendly Range Slider -->
+              <input
+                type="range"
+                id="slider-${sub.id}"
+                min="0"
+                max="100"
+                value="${sub.score}"
+                oninput="handleSubjectSlide(${index}, this.value)"
+                class="exam-slider"
+              />
+
+              <!-- Live Funny Reaction Pill -->
+              <div id="react-${sub.id}" class="mt-1 px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold leading-snug ${meta.badgeBg}">
+                ${meta.text}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function handleSubjectSlide(index, rawValue) {
+      const val = Math.max(0, Math.min(100, parseInt(rawValue, 10) || 0));
+      const sub = AppState.subjects[index];
+      sub.score = val;
+
+      const meta = getReactionForScore(val);
+      document.getElementById(`pct-${sub.id}`).textContent = `${val}%`;
+
+      const bar = document.getElementById(`bar-${sub.id}`);
+      bar.style.width = `${val}%`;
+      bar.className = `h-full ${meta.barColor} transition-all duration-150`;
+
+      const react = document.getElementById(`react-${sub.id}`);
+      react.textContent = meta.text;
+      react.className = `mt-1 px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold leading-snug ${meta.badgeBg}`;
+
+      updateExamMeter(false);
+    }
+
+    function setPresetScores(values) {
+      values.forEach((v, idx) => {
+        if (AppState.subjects[idx]) {
+          AppState.subjects[idx].score = v;
+          const slider = document.getElementById(`slider-${AppState.subjects[idx].id}`);
+          if (slider) slider.value = v;
+        }
+      });
+      renderSubjectsGrid();
+      updateExamMeter(true);
+    }
+
+    function updateExamMeter(forceBurst = false) {
+      const sum = AppState.subjects.reduce((acc, s) => acc + s.score, 0);
+      const exactAvg = sum / AppState.subjects.length;
+      const formattedAvg = exactAvg.toFixed(1);
+
+      document.getElementById('overall-avg-display').textContent = `${formattedAvg}%`;
+
+      const resultBox = document.getElementById('result-box');
+      const resultContent = document.getElementById('result-content');
+
+      // STRICT RULE: Strictly ABOVE 50% (> 50) -> Topper Celebration; 50% OR BELOW (<= 50) -> Jande Lo Topper + Reassurance
+      if (exactAvg > 50) {
+        resultBox.className = 'rounded-2xl border-[3px] border-slate-900 p-5 sm:p-7 text-center transition-colors duration-300 bg-gradient-to-br from-yellow-200 via-amber-100 to-emerald-100 shadow-[6px_6px_0px_#111827]';
+        resultContent.innerHTML = `
+          <div class="space-y-2">
+            <p class="font-display text-2xl sm:text-4xl md:text-5xl font-black text-blue-700 tracking-tight break-words">
+              YEEEEYYYYYYYY!!!
+            </p>
+            <div class="inline-block px-5 py-2 rounded-2xl bg-yellow-300 border-2 border-slate-900 font-display text-2xl sm:text-4xl font-black text-slate-900 shadow-[4px_4px_0px_#111827]">
+              TOPPER!!!! 🏆🔥
+            </div>
+            <p class="text-base sm:text-lg font-extrabold text-slate-900 pt-2 max-w-xl mx-auto">
+              "Arey wah madam! Itni bhi chhupake rakhe the talent? Ab toh treat banti! 😂"
+            </p>
+          </div>
+        `;
+
+        if (forceBurst || AppState.lastResultTier !== 'topper') {
+          ParticleFX.launchFireworks();
+          ParticleFX.launchConfetti(80);
+          gsap.fromTo(resultContent, { scale: 0.92 }, { scale: 1, duration: 0.4, ease: 'back.out(1.8)' });
+        }
+        AppState.lastResultTier = 'topper';
+      } else {
+        resultBox.className = 'rounded-2xl border-[3px] border-slate-900 p-5 sm:p-7 text-center transition-colors duration-300 bg-gradient-to-br from-rose-100 via-amber-50 to-blue-50 shadow-[6px_6px_0px_#111827]';
+        resultContent.innerHTML = `
+          <div class="space-y-3">
+            <div class="inline-block px-5 py-2 rounded-2xl bg-rose-500 text-white border-2 border-slate-900 font-display text-2xl sm:text-4xl font-black shadow-[4px_4px_0px_#111827]">
+              JANDE LO TOPPER! 🤣
+            </div>
+            <p class="text-sm sm:text-base md:text-lg font-bold text-slate-800 leading-relaxed max-w-xl mx-auto bg-white/85 p-4 rounded-xl border border-slate-300">
+              "Arey tension nakko lo! Result bhi accha aata, itni mehnat ki hai na. Har paper perfect jaana zaroori nai hota. Jo hua so hua, ab relax karo!"
+            </p>
+          </div>
+        `;
+
+        if (forceBurst || AppState.lastResultTier !== 'jande') {
+          gsap.fromTo(
+            resultContent,
+            { rotation: -2.5 },
+            { rotation: 0, duration: 0.45, ease: 'elastic.out(1.2, 0.4)' }
+          );
+        }
+        AppState.lastResultTier = 'jande';
+      }
+    }
+
+    function triggerResultCelebration(userClicked) {
+      updateExamMeter(userClicked);
+    }
+
+    /**
+     * 06. CHAPTER 02: PARTY INTERACTIONS, VIP INVITE & FLOATING BUBBLES
+     */
+    const PartyDialogues = [
+      'Biryani & Double Ka Meetha time! 🍛🍨',
+      'Syllabus ko bye-bye tata khatam! 👋😂',
+      '5th sem survivors club! 🏆',
+      'Neend poori karne ka national festival! 😴',
+      'Ab koi PDF open nahi hogi! 📵',
+      'Aaj sirf hasi aur sukoon! ✨',
+      'Alfiya madam on vacation mode! 🌴',
+      'Exam stress officially expired! 🧾❌'
+    ];
+
+    function acceptPartyInvite() {
+      const btn = document.getElementById('vip-accept-btn');
+      AppState.vipAccepted = true;
+      btn.textContent = 'CONFIRMED VIP ✨ (INVITE ACCEPTED!)';
+      btn.className = 'min-h-[48px] px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-display font-extrabold text-sm sm:text-base shadow-md transition';
+      ParticleFX.launchConfetti(85);
+      ParticleFX.launchFireworks();
+    }
+
+    function triggerPartyBlast() {
+      AppState.partyClicks += 1;
+      const count = AppState.partyClicks;
+
+      document.getElementById('party-counter').textContent = count;
+
+      // Update milestone title
+      const milestoneEl = document.getElementById('party-milestone');
+      if (count >= 10) {
+        milestoneEl.textContent = 'Status: Legendary Freedom Mode! 👑🔥';
+      } else if (count >= 6) {
+        milestoneEl.textContent = 'Status: Biryani & Dessert Level Unlocked! 🍨🎉';
+      } else if (count >= 3) {
+        milestoneEl.textContent = 'Status: Full Hyderabadi Josh! 🚀😂';
+      } else {
+        milestoneEl.textContent = 'Status: Warmup Shuru! 🔥';
+      }
+
+      // Animate poppers
+      gsap.fromTo('#popper-left', { scale: 1.4, rotation: -20 }, { scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(2)' });
+      gsap.fromTo('#popper-right', { scale: 1.4, rotation: 20 }, { scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(2)' });
+
+      // Launch confetti + fireworks every 3rd click
+      ParticleFX.launchConfetti(75);
+      if (count % 3 === 0) ParticleFX.launchFireworks();
+
+      // Spawn floating funny speech bubble
+      const zone = document.getElementById('floating-bubbles-zone');
+      const msg = PartyDialogues[(count - 1) % PartyDialogues.length];
+      const bubble = document.createElement('span');
+      bubble.className = 'inline-block px-3.5 py-1.5 rounded-full bg-white text-slate-900 font-bold text-xs sm:text-sm shadow-md border border-amber-300';
+      bubble.textContent = msg;
+
+      zone.appendChild(bubble);
+      if (zone.children.length > 3) {
+        zone.removeChild(zone.firstElementChild);
+      }
+
+      gsap.fromTo(bubble, { scale: 0.6, opacity: 0, y: 10 }, { scale: 1, opacity: 1, y: 0, duration: 0.35, ease: 'back.out(1.8)' });
+    }
+
+    /**
+     * 07. CHAPTER 03: FINAL SIGNATURE CINEMATIC REVEAL
+     */
+    function revealFinalSignature() {
+      const stage = document.getElementById('final-signature-stage');
+      const sigText = document.getElementById('final-signature-text');
+
+      stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      if (!prefersReducedMotion) {
+        gsap.fromTo(
+          sigText,
+          { opacity: 0.25, scale: 0.94, y: 12 },
+          { opacity: 1, scale: 1, y: 0, duration: 1.4, ease: 'power2.out' }
+        );
+      }
+    }
+
+    /**
+     * 08. APPLICATION BOOTSTRAP
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      AudioEngine.init();
+      ParticleFX.init();
+      renderSubjectsGrid();
+      updateExamMeter(false);
+      updateNavUI(1);
+      playChapter1Intro();
+
+      // Scroll-triggered reveal for Final Signature in Chapter 3
+      if (!prefersReducedMotion) {
+        gsap.from('#final-signature-text', {
+          opacity: 0,
+          y: 22,
+          duration: 1.3,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '#final-signature-stage',
+            start: 'top 85%',
+            once: true
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
